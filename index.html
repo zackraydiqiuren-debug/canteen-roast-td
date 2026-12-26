@@ -1,0 +1,238 @@
+<!-- /*! © 2026 别抢我烧鹅！ (Liu Weicong) All Rights Reserved. 未经授权禁止反编译、复制或商业使用。 */ -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>别抢我烧鹅！· 3D广式烧腊合成塔防</title>
+  <link rel="stylesheet" href="./app.min.css?v=1798296686" />
+</head>
+<body>
+  <div id="game-canvas"></div>
+  <div id="screen-flash" class="screen-flash"></div>
+  <div id="combo-badge" class="combo-badge hidden">🔥 3 连喂饱!</div>
+  <div id="home-screen" class="home-screen">
+    <div class="home-top-bar">
+      <div class="pill pill-gold">⭐ <span id="home-stars">0</span> 好评星</div>
+      <div class="pill pill-hp">🏛️ 大金 <span id="home-relics">0/6</span></div>
+      <div class="pill pill-wave">🏆 胜场 <span id="home-wins">0</span></div>
+      <button id="btn-home-mute" class="btn" title="开关音乐与音效">🔊 音乐</button>
+    </div>
+    <div class="home-hero">
+      <div class="start-badge">港风霓虹夜市 · 3D 广式烧腊合成塔防 × 搜打撤</div>
+      <h1 class="home-title">🍖 别抢我烧鹅！</h1>
+      <p class="home-sub">二合一升星 · 隐藏传说双拼 · 深夜黑市摸大金！</p>
+      <div id="home-buff-strip" class="home-buff-strip hidden"></div>
+    </div>
+    <div class="home-actions">
+      <button id="btn-mode-story" class="btn btn-hero home-main-btn">
+        <span>🔥 主线闯关（1～7 关）</span>
+        <small id="home-story-sub">通关解锁新 Boss 与传说配方</small>
+      </button>
+      <button id="btn-mode-extract" class="btn btn-extract home-main-btn">
+        <span>🌃 搜打撤 · 无尽黑市夜市</span>
+        <small id="home-extract-sub">通关第 3 关解锁 · 摸 6 件传家大金</small>
+      </button>
+      <div class="home-dock">
+        <button id="btn-home-meta" class="btn btn-amber">🏮 老字号</button>
+        <button id="btn-home-relics" class="btn btn-primary">🏛️ 大金柜</button>
+        <button id="btn-home-guide" class="btn">📖 图鉴</button>
+      </div>
+    </div>
+  </div>
+  <div id="start-overlay" class="modal hidden">
+    <div class="start-card">
+      <div class="start-head-row">
+        <button id="btn-close-levels" class="btn">← 首页</button>
+        <div class="start-badge" style="margin:0">主线 7 关 · 逐关解锁</div>
+      </div>
+      <h1>🔥 选择主线关卡</h1>
+      <p class="start-sub">通关当前关卡解锁下一关，迎战各大搞笑 Boss！</p>
+      <div id="level-select" class="level-select"></div>
+      <button id="btn-start-game" class="btn btn-hero">🔥 开档营业！</button>
+    </div>
+  </div>
+  <div id="hud-stack" class="hud-stack hidden">
+    <header class="hud-top">
+      <div class="hud-group">
+        <div class="pill pill-hp">❤️ <span class="pill-label">口碑</span> <span id="hud-hp">8/8</span></div>
+        <div class="pill pill-gold">💰 <span class="pill-label">营业额</span> <span id="hud-gold">150</span></div>
+        <div class="pill pill-wave">🌊 <span class="pill-label">波次</span> <span id="hud-wave">1/12</span></div>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-early" class="btn btn-green hidden">⏩ 放客</button>
+        <button id="btn-home" class="btn" title="返回首页">🏠</button>
+        <button id="btn-guide" class="btn btn-primary">📖 图鉴</button>
+        <button id="btn-meta" class="btn btn-amber">🏮 老字号</button>
+        <button id="btn-speed" class="btn" title="切换 1x / 2x 倍速">1x</button>
+        <button id="btn-pause" class="btn">⏸</button>
+        <button id="btn-mute" class="btn" title="开关音效">🔊</button>
+        <button id="btn-reset-cam" class="btn" title="重置视角">🎥</button>
+      </div>
+    </header>
+    <div id="qa-bar" class="qa-bar hidden">
+      <span class="qa-tag">🧪 QA</span>
+      <button id="btn-qa-levels" class="btn">🗺️ 选关</button>
+      <button id="btn-qa-skip" class="btn btn-amber">⏭ 跳波</button>
+      <button id="btn-qa-gold" class="btn btn-green">💰+500</button>
+      <button id="btn-qa-star" class="btn btn-primary">⭐+20</button>
+    </div>
+    <div class="exp-bar-wrap">
+      <span id="exp-label" class="exp-label">🚩 防守进度</span>
+      <div class="exp-track"><div id="exp-fill" class="exp-fill"></div></div>
+    </div>
+    <div id="extract-bag-pill" class="extract-bag-pill hidden">🛵 进货袋：⭐0 · 💎大金 0 件（每3波可撤离）</div>
+    <button id="btn-merge-radar" class="btn merge-radar hidden"></button>
+    <button id="btn-swap-pill" class="btn swap-pill hidden"></button>
+    <button id="btn-airdrop" class="btn airdrop-pill hidden">🎁 空投 2★ 高阶烧腊（点击立刻救场！）</button>
+    <div id="wave-banner" class="wave-banner"></div>
+  </div>
+  <div id="stage-banner" class="banner-pause-overlay hidden">
+    <div id="sb-ribbon" class="pause-ribbon theme-magic">
+      <div class="pr-inner">
+        <div id="sb-icon" class="pr-icon">🟣</div>
+        <div class="pr-body">
+          <div id="sb-title" class="pr-title">开局指引</div>
+          <div id="sb-text" class="pr-text">提示内容</div>
+        </div>
+        <button id="btn-close-banner" class="btn btn-hero pr-btn">🔥 明白了，继续！</button>
+      </div>
+    </div>
+  </div>
+  <div id="corner-hint" class="corner-hint hidden">点空砖建塔 · 拖同款二合一升星 · 备战期拖空砖免费换位</div>
+  <div id="build-panel" class="bottom-panel hidden">
+    <div class="panel-title">🍖 选烧腊档（拖同款二合一升星 · 🎲95💰盲盒每30秒限抽1次，8%暴击出2★）</div>
+    <div id="build-list" class="build-list"></div>
+  </div>
+  <div id="upgrade-panel" class="bottom-panel hidden">
+    <div class="up-header">
+      <strong id="up-title">烧腊塔</strong>
+      <span id="up-desc" class="up-desc"></span>
+    </div>
+    <div class="up-actions">
+      <button id="btn-upgrade-tower" class="btn btn-primary">升级火候</button>
+      <button id="btn-sell-tower" class="btn btn-danger">拆除退款</button>
+    </div>
+  </div>
+  <div id="obs-panel" class="bottom-panel hidden">
+    <div class="up-header">
+      <strong id="obs-title">🎯 正在集火道具</strong>
+      <span id="obs-desc" class="up-desc"></span>
+    </div>
+    <div class="up-actions">
+      <button id="btn-cancel-obs" class="btn">取消集火</button>
+    </div>
+  </div>
+  <div id="guide-modal" class="modal hidden">
+    <div class="modal-card guide-card">
+      <h2>📖 烧腊夜市 · 1分钟通关图鉴</h2>
+      <p class="modal-sub">烧腊克制、盲盒斩料、搜打撤摸大金与各大 Boss 弱点一秒看懂！</p>
+      <div class="guide-section">
+        <h3>🍖 四大烧腊档 & 🎲 95💰 盲盒斩料</h3>
+        <div class="guide-grid">
+          <div class="guide-item"><b>🦆 脆皮烧鸭（65💰）</b><br>便宜射速快，专清<b>小学生/初中生</b>；与烧鹅相邻触发【鹅鸭双拼+15%攻速】。</div>
+          <div class="guide-item"><b>🍗 姜蓉烧鸡（85💰）</b><br>必中<b>减速 45%</b>！专拦<b>女大冲刺</b>，还能让<b>老头闪避彻底失效</b>！</div>
+          <div class="guide-item"><b>🍖 招牌烧鹅（120💰）</b><br>100% 无视厚皮并<b>💥破防碎甲4秒</b>！专克<b>男大、老头与高甲Boss</b>！</div>
+          <div class="guide-item"><b>🥩 蜜汁排骨（110💰）</b><br>大范围蜜汁溅射<b>必中</b>！清人潮、拆魔方最快！<b>🎲95💰盲盒</b>每30秒限抽1次（8%暴击出2★）！</div>
+        </div>
+      </div>
+      <div class="guide-section">
+        <h3>✨ 二合一升星 · 🔄 换位规则 · 👑 传说神塔</h3>
+        <div class="guide-box">
+          • <b>免费二合一</b>：按住烧腊塔拖到<b>同款同星级塔</b>上直接免费升星（1★→2★→3★）！<br>
+          • <b>🔄 换位规则</b>：<b>备战期</b>拖空砖或互换<b>免费无限次</b>；<b>出怪战斗中</b>每关限 <b>2 次救急换位</b>（用完可点顶部换位条 +2 次）。<br>
+          • <b>👑 传说配方</b>：<b>3★烧鹅+3★烧鸭=黯然销魂双拼王</b>；<b>3★烧鸡+3★排骨=至尊烧腊全家桶</b>（见「🏮老字号」图鉴）。
+        </div>
+      </div>
+      <div class="guide-section">
+        <h3>👾 7 大关特色机制怪 & Boss 破招</h3>
+        <div class="guide-box">
+          • <b>⚡女大 / 🛡️男大 / 🥋老头</b>：女大半血冲刺（烧鸡打断）；男大蓝盾破盾爆 +14💰；老头太极推手震晕（烧鹅破防打断）。<br>
+          • <b>📸探店网红（第5关）</b>：开直播给周围食客回血加速 → 烧鹅+双拼王优先秒杀！<br>
+          • <b>🛵百单跑单王（第6关）</b>：头盔盾期间<b>免疫减速</b> → 先高爆发打碎黄盾再用烧鸡减速！<br>
+          • <b>👑米其林食神（第7关）</b>：召唤跟班＋随机给塔贴“差评”降速 → 多菜系混搭＋双传说塔迎战！
+        </div>
+      </div>
+      <button id="btn-close-guide" class="btn btn-hero">👌 懂了，继续营业！</button>
+    </div>
+  </div>
+  <div id="relic-modal" class="modal hidden">
+    <div class="modal-card guide-card">
+      <h2>🏛️ 镇店大金陈列柜</h2>
+      <p id="relic-summary" class="modal-sub">在【🌃搜打撤无尽夜市】摸出并安全撤离即可永久点亮，附带全局增益！</p>
+      <div id="relic-grid" class="relic-grid"></div>
+      <button id="btn-close-relics" class="btn btn-primary">返回</button>
+    </div>
+  </div>
+  <div id="extract-modal" class="modal hidden">
+    <div class="modal-card revive-card">
+      <div class="start-badge">🚨 撤离直升机/小电驴已就位！</div>
+      <h2 id="extract-title">已守住第 3 波 · 撤还是贪？</h2>
+      <div id="extract-bag-detail" class="result-stats"></div>
+      <div class="result-actions">
+        <button id="btn-extract-now" class="btn btn-green">🏃‍♂️ 立刻收档撤离（100%安全带走全部战利品！）</button>
+        <button id="btn-extract-greed" class="btn btn-hero">🔥 再贪 3 波！（大金爆率翻倍 · 收益 ×1.5！）</button>
+      </div>
+    </div>
+  </div>
+  <div id="escort-modal" class="modal hidden">
+    <div class="modal-card revive-card">
+      <div class="start-badge">😱 撤离失败 · 进货袋即将爆落！</div>
+      <h2>🛵 呼叫紧急护送保住大金？</h2>
+      <div id="escort-detail" class="result-stats"></div>
+      <div class="result-actions">
+        <button id="btn-escort-yes" class="btn btn-hero">📺 紧急护送撤离（保住本局全部大金与好评星！）</button>
+        <button id="btn-escort-no" class="btn">含泪放弃（仅保底带出保险箱 1 份战利品）</button>
+      </div>
+    </div>
+  </div>
+  <div id="rogue-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>📜 关键节点 · 战术秘方三选一</h2>
+      <p class="modal-sub">整局关键抉择，选定你的克制流派！</p>
+      <div id="rogue-cards" class="rogue-cards"></div>
+      <div class="rogue-actions">
+        <button id="btn-take-all" class="btn btn-hero">📺 我全都要！（一次拿走全部 3 张！）</button>
+        <button id="btn-reroll" class="btn btn-amber">🎲 换一批</button>
+      </div>
+    </div>
+  </div>
+  <div id="revive-modal" class="modal hidden">
+    <div class="modal-card revive-card">
+      <div class="start-badge">🚨 烧鹅档告急 · 差一点就守住了！</div>
+      <h2>🔥 绝地翻盘 · 满血反杀？</h2>
+      <p class="modal-sub">立即恢复 <b>+3 ❤️口碑</b> + <b>全屏热卤击退并灼烧 35% 血量</b> + <b>💰+90 紧急营业额</b>！（本局限 1 次，助你稳住防线继续博弈！）</p>
+      <div class="result-actions">
+        <button id="btn-revive-yes" class="btn btn-hero">📺 绝地翻盘复活！</button>
+        <button id="btn-revive-no" class="btn">放弃本局，直接结算</button>
+      </div>
+    </div>
+  </div>
+  <div id="meta-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>🏮 老字号招牌 · 传说图鉴与厨艺升级</h2>
+      <p id="meta-stars-bar" class="modal-sub">当前拥有 ⭐ 0 好评星</p>
+      <div id="meta-list" class="meta-list"></div>
+      <button id="btn-close-meta" class="btn btn-primary">返回</button>
+    </div>
+  </div>
+  <div id="result-modal" class="modal hidden">
+    <div class="modal-card result-card">
+      <h2 id="result-title">结算</h2>
+      <div class="receipt-wrap">
+        <img id="receipt-img" class="receipt-img" alt="广式茶餐厅战报小票" />
+      </div>
+      <div id="result-stats" class="result-stats"></div>
+      <div class="result-actions">
+        <button id="btn-save-receipt" class="btn btn-green">📸 保存点菜单战报图（炫耀晒图）</button>
+        <button id="btn-next-level" class="btn btn-hero hidden">🔥 挑战下一关！</button>
+        <div class="result-row-btns">
+          <button id="btn-restart" class="btn btn-amber">🔄 再来一局</button>
+          <button id="btn-back-home" class="btn">🏠 返回首页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./app.min.js?v=1798296686"></script>
+</body>
+</html>
